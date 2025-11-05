@@ -117,28 +117,33 @@ public class Bb implements Serializable {
      * @return null pour rester sur la même page.
      */
     public String envoyer() {
+
         if (question == null || question.isBlank()) {
-            FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                    "Texte question vide", "Il manque le texte de la question");
-            facesContext.addMessage(null, message);
+            facesContext.addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "Question vide", "Veuillez saisir une question."));
             return null;
         }
 
-        int nbCaracteres = question.length();
+        try {
+            // Première question : fixer le rôle système
+            if (roleSystemeChangeable) {
+                llmClient.setSystemRole(roleSysteme);
+                roleSystemeChangeable = false;
+            }
 
+            this.reponse = llmClient.ask(question);
 
-        long nbVoyelles = question.toLowerCase().chars()
-                .filter(c -> "aeiouyàâäéèêëîïôöùûü".indexOf(c) >= 0)
-                .count();
-
-        int nbMots = question.trim().split("\\s+").length;
-
-        this.reponse = "Nombre de caractères : " + nbCaracteres + "\n" +
-                "Nombre de voyelles : " + nbVoyelles + "\n" +
-                "Nombre de mots : " + nbMots;
+        } catch (Exception e) {
+            facesContext.addMessage(null, new FacesMessage(
+                    FacesMessage.SEVERITY_ERROR,
+                    "Erreur API LLM",
+                    "Impossible de contacter Gemini : " + e.getMessage()
+            ));
+            return null;
+        }
 
         afficherConversation();
-
         return null;
     }
 

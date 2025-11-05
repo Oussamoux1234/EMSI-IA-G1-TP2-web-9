@@ -10,11 +10,14 @@ import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.service.AiServices;
 import jakarta.enterprise.context.Dependent;
 
+import java.io.Serializable;
+
 /**
  * Classe métier qui gère la connexion à Gemini via LangChain4j.
  */
 @Dependent
-public class LlmClient {
+public class LlmClient implements Serializable {
+
 
     private String systemRole;
     private Assistant assistant;
